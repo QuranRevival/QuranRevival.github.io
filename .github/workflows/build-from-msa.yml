@@ -43,6 +43,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub switches a scheduled workflow off after 60 days with no activity in the repository, and this
+  # repository is quiet: it happened (found 1 Jan 2027). Each scheduled run re-enables the workflow, which
+  # starts the 60 days again. The Owner's yes, 2 Jan 2027.
+  keep-alive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the hourly schedule switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build-from-msa.yml/enable"
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
